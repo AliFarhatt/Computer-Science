@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CS Placement Test — Study Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg: #F7F6F1;
+  --surface: #FFFFFF;
+  --ink: #171A1C;
+  --muted: #656D76;
+  --border: #E3E1D9;
+  --accent: #2B5FE0;
+  --accent-soft: #E9EEFC;
+  --amber: #B5730E;
+  --amber-soft: #FBF1E1;
+  --green: #1F8A5F;
+  --green-soft: #E6F5EE;
+  --code-bg: #14181F;
+  --code-ink: #DCE1E8;
+  --radius: 10px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3,h4,.mono-label{font-family:'Space Grotesk',sans-serif;}
+code, pre, .code-panel, .kbd, textarea.repl-in{font-family:'JetBrains Mono',monospace;}
+
+/* ---------- layout shell ---------- */
+.shell{
+  display:grid;
+  grid-template-columns: 264px 1fr;
+  min-height:100vh;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar{
+  border-right:1px solid var(--border);
+  background:var(--surface);
+  position:sticky;
+  top:0;
+  height:100vh;
+  padding:28px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  overflow-y:auto;
+}
+.brand{display:flex; align-items:baseline; gap:8px;}
+.brand .glyph{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  color:var(--accent);
+  background:var(--accent-soft);
+  padding:3px 6px;
+  border-radius:5px;
+  font-weight:600;
+}
+.brand span.name{font-weight:700; font-size:15px; letter-spacing:-0.01em;}
+
+.overall{display:flex; flex-direction:column; gap:6px;}
+.overall .label{
+  font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--muted); display:flex; justify-content:space-between;
+}
+.bar-track{height:6px; background:var(--border); border-radius:99px; overflow:hidden;}
+.bar-fill{height:100%; width:0%; background:var(--accent); border-radius:99px; transition:width .35s ease;}
+
+.pyo-status{
+  font-size:11px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.pyo-status .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--amber);
+  animation:pulse 1.4s infinite ease-in-out;
+}
+.pyo-status.ready .dot{background:var(--green); animation:none;}
+@keyframes pulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+nav.modlist{display:flex; flex-direction:column; gap:2px;}
+.modlist a{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:8px 10px; border-radius:8px; text-decoration:none;
+  color:var(--muted); font-size:13px; font-weight:500;
+  border:1px solid transparent;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.modlist a .n{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted); opacity:.7;}
+.modlist a:hover{background:var(--accent-soft); color:var(--accent);}
+.modlist a.active{background:var(--accent-soft); color:var(--accent); border-color:#CBD9FA;}
+.modlist a.active .n{color:var(--accent);}
+
+.sidebar-foot{margin-top:auto; font-size:11.5px; color:var(--muted); border-top:1px solid var(--border); padding-top:14px;}
+
+.mobile-bar{display:none;}
+
+/* ---------- main ---------- */
+main{padding:56px 64px 100px;}
+.hero{
+  display:grid; grid-template-columns: 1.05fr .95fr; gap:48px; align-items:center;
+  padding-bottom:44px; border-bottom:1px solid var(--border); margin-bottom:48px;
+}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--accent); margin-bottom:14px; display:inline-flex; align-items:center; gap:8px;
+}
+.eyebrow::before{content:""; width:7px;height:7px;border-radius:50%; background:var(--green); box-shadow:0 0 0 3px var(--green-soft);}
+.hero h1{font-size:42px; line-height:1.08; letter-spacing:-0.02em; margin:0 0 16px; font-weight:700;}
+.hero h1 em{font-style:normal; color:var(--accent);}
+.hero p{color:var(--muted); font-size:15.5px; max-width:46ch; margin:0;}
+
+/* ---------- REPL / interpreter ---------- */
+.repl{
+  background:var(--code-bg); border-radius:14px; overflow:hidden;
+  box-shadow:0 20px 40px -18px rgba(20,24,31,.45);
+  display:flex; flex-direction:column;
+}
+.repl-head{
+  display:flex; align-items:center; gap:8px; padding:12px 14px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.repl-head .dot{width:10px;height:10px;border-radius:50%;}
+.dot.r{background:#FF6159;} .dot.y{background:#FFBD2E;} .dot.g{background:#28C840;}
+.repl-head .fname{margin-left:8px; color:#8892A0; font-size:12px; flex:1;}
+.repl-run{
+  background:var(--accent); color:#fff; border:none; border-radius:6px;
+  font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:600;
+  padding:6px 12px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  transition:background .15s ease, opacity .15s ease;
+}
+.repl-run:hover{background:#1F4FC4;}
+.repl-run:disabled{opacity:.5; cursor:progress;}
+textarea.repl-in{
+  width:100%; min-height:150px; resize:vertical; background:transparent; color:var(--code-ink);
+  border:none; outline:none; padding:16px 18px; font-size:13px; line-height:1.7;
+}
+.repl-out{
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:12px 18px 16px; font-size:12.5px; color:#8FD9A8; min-height:22px;
+  white-space:pre-wrap; word-break:break-word;
+}
+.repl-out.empty{color:#5C6472;}
+.repl-out .err{color:#FF8383;}
+
+/* ---------- topic sections ---------- */
+.module{scroll-margin-top:24px; margin-bottom:56px;}
+.module-head{
+  display:flex; align-items:flex-start; gap:14px; margin-bottom:20px;
+  padding-bottom:14px; border-bottom:2px solid var(--ink);
+}
+.module-head .num{
+  font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700;
+  color:var(--accent); line-height:1; flex-shrink:0; min-width:38px;
+}
+.module-head h2{font-size:23px; margin:0 0 4px; letter-spacing:-0.01em;}
+.module-head .desc{color:var(--muted); font-size:13.5px; margin:0;}
+.module-head .check-wrap{margin-left:auto; margin-top:4px;}
+
+.topic-body{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px 26px; display:flex; flex-direction:column; gap:20px;
+}
+.topic-body.done{background:var(--green-soft); border-color:#BFE3D2;}
+
+.explain{font-size:13.8px; color:#41474F; margin:0;}
+.explain b{color:var(--ink); font-weight:600;}
+.pill{display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; padding:2px 7px; border-radius:5px; margin-right:4px;}
+.pill.err{background:#FCEAEA; color:#C23A3A;}
+.pill.ok{background:var(--green-soft); color:var(--green);}
+.pill.warn{background:var(--amber-soft); color:var(--amber);}
+
+.mini-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+.mini-table th, .mini-table td{border:1px solid var(--border); padding:7px 9px; text-align:left;}
+.mini-table th{background:var(--bg); font-family:'Space Grotesk',sans-serif; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
+
+.subhead{
+  font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--muted); margin:2px 0 -8px;
+}
+
+.examples{display:flex; flex-direction:column; gap:16px;}
+.code-panel{background:var(--code-bg); border-radius:10px; overflow:hidden;}
+.code-head{display:flex; align-items:center; gap:6px; padding:9px 12px; border-bottom:1px solid rgba(255,255,255,.07);}
+.code-head .dot{width:8px;height:8px;border-radius:50%;}
+.code-head .fname{margin-left:6px; color:#8892A0; font-size:11px; flex:1;}
+.run-btn{
+  background:rgba(255,255,255,.08); color:#DCE1E8; border:1px solid rgba(255,255,255,.12);
+  border-radius:6px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
+  padding:4px 10px; cursor:pointer; display:flex; align-items:center; gap:5px;
+  transition:background .15s ease, opacity .15s ease;
+}
+.run-btn:hover{background:var(--accent); border-color:var(--accent); color:#fff;}
+.run-btn:disabled{opacity:.5; cursor:progress;}
+.code-panel pre{margin:0; padding:13px 15px 16px; font-size:12.6px; line-height:1.65; color:var(--code-ink); overflow-x:auto;}
+.code-panel pre code{white-space:pre;}
+.run-output{
+  border-top:1px dashed rgba(255,255,255,.12); padding:10px 15px 13px;
+  font-size:12px; color:#8FD9A8; white-space:pre-wrap; word-break:break-word; display:none;
+}
+.run-output.show{display:block;}
+.run-output.err{color:#FF8383;}
+.raw-source{display:none;}
+
+.kw{color:#82AAFF;} .fn{color:#89DDFF;} .str{color:#FFCB6B;} .num{color:#F78C6C;}
+.cm{color:#6B7385; font-style:italic;} .out{color:#8FD9A8;} .err-tok{color:#FF8383;}
+
+.check{position:relative; flex-shrink:0; width:22px;height:22px; display:inline-block;}
+.check input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; width:100%; height:100%;}
+.check span{position:absolute; inset:0; border:1.5px solid #C6CAD1; border-radius:6px; background:#fff; transition:all .15s ease;}
+.check input:checked + span{background:var(--green); border-color:var(--green);}
+.check input:checked + span::after{
+  content:""; position:absolute; left:6px; top:2px; width:5px; height:11px;
+  border:solid white; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+
+footer{border-top:1px solid var(--border); padding:30px 64px 60px; color:var(--muted); font-size:12.5px; display:flex; justify-content:space-between;}
+
+@media (max-width: 980px){
+  .shell{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .mobile-bar{
+    display:flex; position:sticky; top:0; z-index:10; background:var(--surface);
+    border-bottom:1px solid var(--border); padding:14px 20px; align-items:center; justify-content:space-between;
+  }
+  main{padding:36px 20px 80px;}
+  .hero{grid-template-columns:1fr; gap:24px;}
+  .hero h1{font-size:30px;}
+  .module-head{flex-wrap:wrap;}
+  footer{flex-direction:column; gap:6px; padding:24px 20px 50px;}
+}
+
+
+/* ---------- progressive practice section ---------- */
+.practice-intro{
+  background:linear-gradient(135deg,var(--accent-soft),#fff);
+  border:1px solid #CBD9FA; border-radius:12px; padding:20px 22px;
+}
+.practice-intro h3{margin:0 0 8px; font-size:17px;}
+.practice-intro p{margin:0; color:#41474F; font-size:13.5px;}
+.practice-intro .practice-rules{margin:12px 0 0 18px; padding:0; color:#41474F; font-size:13px;}
+.practice-intro .practice-rules li{margin:5px 0;}
+.skill-note{
+  background:var(--amber-soft); border:1px solid #E9D1A7; border-radius:10px;
+  padding:14px 16px; font-size:13px; color:#5B4A2E;
+}
+.level-block{display:flex; flex-direction:column; gap:14px;}
+.level-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; border-bottom:1px solid var(--border); padding-bottom:10px;}
+.level-head h3{margin:0; font-size:18px;}
+.level-head p{margin:3px 0 0; font-size:12.8px; color:var(--muted);}
+.level-badge{font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600; padding:5px 8px; border-radius:999px; white-space:nowrap; background:var(--accent-soft); color:var(--accent);}
+.exercise-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;}
+.exercise-card{border:1px solid var(--border); border-radius:10px; padding:15px 16px; background:#fff; min-height:145px; display:flex; flex-direction:column; gap:9px;}
+.exercise-card.capstone{border-color:#C8B078; background:#FFFCF5;}
+.exercise-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.exercise-num{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--accent);}
+.exercise-diff{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.03em;}
+.exercise-card h4{font-size:14px; margin:0; line-height:1.35;}
+.exercise-card p{font-size:12.8px; color:#41474F; margin:0;}
+.exercise-card ul{font-size:12.5px; color:#41474F; margin:0 0 0 17px; padding:0;}
+.exercise-card li{margin:4px 0;}
+.exercise-tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:auto; padding-top:3px;}
+.exercise-tag{font-family:'JetBrains Mono',monospace; font-size:9.5px; padding:2px 6px; border-radius:5px; background:var(--bg); border:1px solid var(--border); color:var(--muted);}
+.exercise-card details{margin-top:2px; border-top:1px dashed var(--border); padding-top:8px;}
+.exercise-card summary{cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--accent);}
+.exercise-card details p{margin-top:7px; color:var(--muted); font-size:11.8px;}
+.practice-checklist{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+.practice-checklist div{border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:12.5px; color:#41474F; background:var(--bg);}
+@media (max-width: 760px){.exercise-grid,.practice-checklist{grid-template-columns:1fr;}}
+
+
+/* ---------- solution toggles ---------- */
+.solution-wrap{margin-top:4px;}
+.solution-toggle{
+  appearance:none; border:1px solid #CBD9FA; background:var(--accent-soft); color:var(--accent);
+  border-radius:7px; padding:7px 10px; font-family:'JetBrains Mono',monospace;
+  font-size:10.5px; font-weight:700; cursor:pointer; min-height:34px;
+}
+.solution-toggle:hover{background:#DDE6FC;}
+.solution-toggle:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.solution-panel{
+  margin-top:8px; border:1px solid rgba(255,255,255,.08); border-radius:9px;
+  background:var(--code-bg); overflow:auto;
+}
+.solution-panel pre{
+  margin:0; padding:13px 14px; color:var(--code-ink); font-family:'JetBrains Mono',monospace;
+  font-size:11.5px; line-height:1.6; white-space:pre; overflow-x:auto;
+}
+</style>
+</head>
+<body>
+<div class="mobile-bar">
+<span class="brand"><span class="glyph">&gt;_</span> <span class="name">CS Placement — Study Guide</span></span>
+<div class="bar-track" style="width:90px;"><div class="bar-fill" id="barMobile"></div></div>
+</div>
+<div class="shell">
+<aside class="sidebar">
+<div class="brand">
+<span class="glyph">&gt;_</span>
+<span class="name">py.study</span>
+</div>
+<div class="overall">
+<div class="label"><span>Progress</span><span id="pctText">0%</span></div>
+<div class="bar-track"><div class="bar-fill" id="barMain"></div></div>
+</div>
+<div class="pyo-status" id="pyoStatus"><span class="dot"></span><span id="pyoStatusText">Loading interpreter…</span></div>
+<nav class="modlist" id="navlist">
+<a href="#repl"><span>Interpreter</span></a>
+<a data-mod="1" href="#t1"><span>1 · Data types</span></a>
+<a data-mod="2" href="#t2"><span>2 · Naming variables</span></a>
+<a data-mod="3" href="#t3"><span>3 · print()</span></a>
+<a data-mod="4" href="#t4"><span>4 · " " vs """ """</span></a>
+<a data-mod="5" href="#t5"><span>5 · \n</span></a>
+<a data-mod="6" href="#t6"><span>6 · f-string</span></a>
+<a data-mod="7" href="#t7"><span>7 · Errors</span></a>
+<a data-mod="8" href="#t8"><span>8 · max, min, len</span></a>
+<a data-mod="9" href="#t9"><span>9 · Input from user</span></a>
+<a data-mod="10" href="#t10"><span>10 · Functions</span></a>
+<a data-mod="11" href="#t11"><span>11 · Random module</span></a>
+<a data-mod="12" href="#t12"><span>12 · Progressive practice</span></a>
+</nav>
+<div class="sidebar-foot">
+      Every example runs live. Tick a topic once you can write its code without looking.
+    </div>
+</aside>
+<main>
+<section class="hero">
+<div>
+<span class="eyebrow">Placement test prep</span>
+<h1>Python fundamentals,<br/>tested as you <em>read</em>.</h1>
+<p>Eleven topics from the official checklist, explained in plain language. A real Python interpreter runs in this page — press <b>Run</b> on any example, or write your own code below.</p>
+</div>
+<div class="repl" id="repl">
+<div class="repl-head">
+<span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+<span class="fname">interpreter.py — scratchpad</span>
+<button class="repl-run" id="replRunBtn">▶ Run</button>
+</div>
+<textarea class="repl-in" id="replInput" spellcheck="false">print("type any Python here, then hit Run")</textarea>
+<div class="repl-out empty" id="replOutput">output will appear here</div>
+</div>
+</section>
+<!-- 1. DATA TYPES -->
+<section class="module" id="t1">
+<div class="module-head">
+<span class="num">01</span>
+<div>
+<h2>Data types</h2>
+<p class="desc">The core built-in types you'll see on the test.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="1">
+<p class="explain">Every value in Python has a type. Check any value's type with the <code>type()</code> function.</p>
+<table class="mini-table">
+<tr><th>Type</th><th>Example</th><th>type()</th></tr>
+<tr><td>Integer</td><td><code>7</code></td><td><code>int</code></td></tr>
+<tr><td>Float</td><td><code>3.14</code></td><td><code>float</code></td></tr>
+<tr><td>String</td><td><code>"hi"</code></td><td><code>str</code></td></tr>
+<tr><td>Boolean</td><td><code>True</code></td><td><code>bool</code></td></tr>
+</table>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">types.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code>age = <span class="num">17</span>
+gpa = <span class="num">3.8</span>
+name = <span class="str">"Sam"</span>
+passed = <span class="kw">True</span>
+
+<span class="kw">print</span>(<span class="fn">type</span>(age))
+<span class="kw">print</span>(<span class="fn">type</span>(gpa))
+<span class="kw">print</span>(<span class="fn">type</span>(name))
+<span class="kw">print</span>(<span class="fn">type</span>(passed))</code></pre>
+<textarea class="raw-source">age = 17
+gpa = 3.8
+name = "Sam"
+passed = True
+
+print(type(age))
+print(type(gpa))
+print(type(name))
+print(type(passed))</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. NAMING VARIABLES -->
+<section class="module" id="t2">
+<div class="module-head">
+<span class="num">02</span>
+<div>
+<h2>Rules to name variables</h2>
+<p class="desc">What's allowed, and how string variables work.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="2">
+<p class="explain">Names use letters, numbers, and underscores; they <b>can't start with a number</b> or contain spaces, and are case-sensitive. Wrapping a value in quotes and assigning it makes a string variable.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">naming.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="cm"># valid names</span>
+first_name = <span class="str">"Maya"</span>
+score_2 = <span class="num">91</span>
+
+city = <span class="str">"Beirut"</span>   <span class="cm"># a string variable</span>
+<span class="kw">print</span>(first_name, score_2, city)</code></pre>
+<textarea class="raw-source"># valid names
+first_name = "Maya"
+score_2 = 91
+
+city = "Beirut"   # a string variable
+print(first_name, score_2, city)</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. PRINT FUNCTION -->
+<section class="module" id="t3">
+<div class="module-head">
+<span class="num">03</span>
+<div>
+<h2>The print() function</h2>
+<p class="desc">Sending output to the screen.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="3">
+<p class="explain"><code>print()</code> displays whatever you pass it. Give it several values separated by commas and it joins them with a space automatically.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">print_basics.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">print</span>(<span class="str">"hello"</span>)
+<span class="kw">print</span>(<span class="str">"score:"</span>, <span class="num">95</span>)
+<span class="kw">print</span>(<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>, sep=<span class="str">"-"</span>)</code></pre>
+<textarea class="raw-source">print("hello")
+print("score:", 95)
+print("a", "b", "c", sep="-")</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. QUOTES -->
+<section class="module" id="t4">
+<div class="module-head">
+<span class="num">04</span>
+<div>
+<h2>" " vs """ """</h2>
+<p class="desc">Single-line strings vs. multi-line strings.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="4">
+<p class="explain">Single or double quotes hold a string on <b>one line</b>. Triple quotes let a string <b>span multiple lines</b>, and are also used to write docstrings at the top of a function.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">quotes.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">print</span>(<span class="str">'one line, single quotes'</span>)
+<span class="kw">print</span>(<span class="str">"one line, double quotes"</span>)
+
+<span class="kw">print</span>(<span class="str">"""
+Line one
+Line two
+Line three
+"""</span>)</code></pre>
+<textarea class="raw-source">print('one line, single quotes')
+print("one line, double quotes")
+
+print("""
+Line one
+Line two
+Line three
+""")</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. \n -->
+<section class="module" id="t5">
+<div class="module-head">
+<span class="num">05</span>
+<div>
+<h2>\n</h2>
+<p class="desc">The newline escape character.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="5">
+<p class="explain">An <b>escape character</b> inside a string. <code>\n</code> inserts a line break wherever it appears — it doesn't print as text, it acts on the string.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">newline.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">print</span>(<span class="str">"Study Guide\nModule 1\nComplete"</span>)</code></pre>
+<textarea class="raw-source">print("Study Guide\nModule 1\nComplete")</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. F-STRING -->
+<section class="module" id="t6">
+<div class="module-head">
+<span class="num">06</span>
+<div>
+<h2>The f-string</h2>
+<p class="desc">Dropping variables straight into a string.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="6">
+<p class="explain">Put an <code>f</code> right before the opening quote to insert variables using <code>{ }</code>. Cleaner than joining pieces with <code>+</code>.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">fstring.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code>name = <span class="str">"Ali"</span>
+score = <span class="num">95</span>
+
+<span class="kw">print</span>(<span class="kw">f</span><span class="str">"{name} scored {score}%"</span>)</code></pre>
+<textarea class="raw-source">name = "Ali"
+score = 95
+
+print(f"{name} scored {score}%")</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. ERRORS -->
+<section class="module" id="t7">
+<div class="module-head">
+<span class="num">07</span>
+<div>
+<h2>Errors</h2>
+<p class="desc">Syntax, name, and type errors — and mixing int with str.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="7">
+<p class="explain"><span class="pill err">SyntaxError</span> the code is written incorrectly — Python can't even read it. <span class="pill warn">NameError</span> the code is correct, but uses a name that was never defined. <span class="pill err">TypeError</span> the code is correct, but the types don't support the operation — like adding an <code>int</code> and a <code>str</code>.</p>
+<p class="subhead">Syntax error vs. name error</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">name_error.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="cm"># 'age' was never created</span>
+<span class="kw">print</span>(age)</code></pre>
+<textarea class="raw-source"># 'age' was never created
+print(age)</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="explain" style="margin-top:-4px;"><i>(A SyntaxError, like a missing closing parenthesis, stops the file from running at all — there's nothing to execute, so there's no output to show here. Try deleting a <code>)</code> in the scratchpad above to see it.)</i></p>
+<p class="subhead">Operations between int and str</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">type_error.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="num">5</span> + <span class="str">"3"</span></code></pre>
+<textarea class="raw-source">5 + "3"</textarea>
+<div class="run-output"></div>
+</div>
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">concat_vs_repeat.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="cm"># concatenation — both are strings</span>
+<span class="kw">print</span>(<span class="str">"5"</span> + <span class="str">"3"</span>)
+
+<span class="cm"># repetition — string * int is allowed</span>
+<span class="kw">print</span>(<span class="str">"ha"</span> * <span class="num">3</span>)</code></pre>
+<textarea class="raw-source"># concatenation — both are strings
+print("5" + "3")
+
+# repetition — string * int is allowed
+print("ha" * 3)</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. MAX MIN LEN -->
+<section class="module" id="t8">
+<div class="module-head">
+<span class="num">08</span>
+<div>
+<h2>max(), min(), len()</h2>
+<p class="desc">Three of the most-used built-in functions.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="8">
+<p class="explain"><code>max()</code>/<code>min()</code> find the largest/smallest value; <code>len()</code> counts items in a string, list, or other sequence.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">builtins.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code>scores = [<span class="num">88</span>, <span class="num">95</span>, <span class="num">72</span>, <span class="num">91</span>]
+
+<span class="kw">print</span>(<span class="fn">max</span>(scores))
+<span class="kw">print</span>(<span class="fn">min</span>(scores))
+<span class="kw">print</span>(<span class="fn">len</span>(scores))</code></pre>
+<textarea class="raw-source">scores = [88, 95, 72, 91]
+
+print(max(scores))
+print(min(scores))
+print(len(scores))</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 9. INPUT -->
+<section class="module" id="t9">
+<div class="module-head">
+<span class="num">09</span>
+<div>
+<h2>Input from user</h2>
+<p class="desc"><code>input()</code> pauses the program for typed text.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="9">
+<p class="explain"><code>input()</code> pauses the program and waits for the user to type something, then hands back what they typed. It always returns a <b>string</b>, even if they type a number — wrap it in <code>int()</code> or <code>float()</code> to convert it.</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">user_input.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code>name = <span class="fn">input</span>(<span class="str">"What's your name? "</span>)
+age = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"What's your age? "</span>))
+
+<span class="kw">print</span>(<span class="kw">f</span><span class="str">"Hi {name}, next year you'll be {age + 1}"</span>)</code></pre>
+<textarea class="raw-source">name = input("What's your name? ")
+age = int(input("What's your age? "))
+
+print(f"Hi {name}, next year you'll be {age + 1}")</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="explain" style="margin-top:-4px;"><i>Pressing Run will pop up a text prompt in your browser for each <code>input()</code> call — type an answer and it feeds straight into the program.</i></p>
+</div>
+</section>
+<!-- 10. FUNCTIONS -->
+<section class="module" id="t10">
+<div class="module-head">
+<span class="num">10</span>
+<div>
+<h2>Functions</h2>
+<p class="desc">Pre-defined vs. defined, arguments, and calling functions from functions.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="10">
+<p class="explain">A <b>pre-defined</b> function already exists in Python (<code>print()</code>, <code>len()</code>). A <b>defined</b> function is one you write yourself with <code>def</code> before you can use it.</p>
+<p class="subhead">Function with no arguments</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">no_args.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">def</span> <span class="fn">greet</span>():
+    <span class="kw">print</span>(<span class="str">"Welcome to the placement test!"</span>)
+
+<span class="fn">greet</span>()  <span class="cm"># calling it</span></code></pre>
+<textarea class="raw-source">def greet():
+    print("Welcome to the placement test!")
+
+greet()  # calling it</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="subhead">Function with arguments</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">with_args.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">def</span> <span class="fn">add</span>(x, y):
+    <span class="kw">return</span> x + y
+
+<span class="kw">print</span>(<span class="fn">add</span>(<span class="num">4</span>, <span class="num">9</span>))</code></pre>
+<textarea class="raw-source">def add(x, y):
+    return x + y
+
+print(add(4, 9))</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="subhead">A function that calls another function</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">nested_calls.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">def</span> <span class="fn">warm_up</span>():
+    <span class="kw">print</span>(<span class="str">"Stretching..."</span>)
+
+<span class="kw">def</span> <span class="fn">start_workout</span>():
+    <span class="fn">warm_up</span>()
+    <span class="kw">print</span>(<span class="str">"Workout started."</span>)
+
+<span class="fn">start_workout</span>()</code></pre>
+<textarea class="raw-source">def warm_up():
+    print("Stretching...")
+
+def start_workout():
+    warm_up()
+    print("Workout started.")
+
+start_workout()</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="subhead">Function that uses input from the user</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">func_input.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">def</span> <span class="fn">greet_user</span>():
+    name = <span class="fn">input</span>(<span class="str">"Your name: "</span>)
+    <span class="kw">print</span>(<span class="kw">f</span><span class="str">"Good luck, {name}!"</span>)
+
+<span class="fn">greet_user</span>()</code></pre>
+<textarea class="raw-source">def greet_user():
+    name = input("Your name: ")
+    print(f"Good luck, {name}!")
+
+greet_user()</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 11. RANDOM MODULE -->
+<section class="module" id="t11">
+<div class="module-head">
+<span class="num">11</span>
+<div>
+<h2>Random module</h2>
+<p class="desc">Importing it, generating values, and comparing them.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="11">
+<p class="explain">The <code>random</code> module isn't loaded by default — add <code>import random</code> at the top of the file before using anything inside it.</p>
+<p class="subhead">Printing random values</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">random_values.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">import</span> random
+
+<span class="kw">print</span>(random.randint(<span class="num">1</span>, <span class="num">10</span>))
+<span class="kw">print</span>(random.random())
+<span class="kw">print</span>(random.choice([<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>]))</code></pre>
+<textarea class="raw-source">import random
+
+print(random.randint(1, 10))
+print(random.random())
+print(random.choice(["a", "b", "c"]))</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="subhead">Value printed as string multiplication</p>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">string_mult.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">import</span> random
+
+num = random.randint(<span class="num">1</span>, <span class="num">9</span>)
+<span class="kw">print</span>(<span class="fn">str</span>(num) * <span class="num">3</span>)</code></pre>
+<textarea class="raw-source">import random
+
+num = random.randint(1, 9)
+print(str(num) * 3)</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+<p class="subhead">Equalities</p>
+<table class="mini-table">
+<tr><th>Operator</th><th>Means</th></tr>
+<tr><td><code>==</code></td><td>equal to</td></tr>
+<tr><td><code>!=</code></td><td>not equal to</td></tr>
+<tr><td><code>&gt; / &lt;</code></td><td>greater / less than</td></tr>
+<tr><td><code>&gt;= / &lt;=</code></td><td>greater-or-equal / less-or-equal</td></tr>
+</table>
+<div class="examples">
+<div class="code-panel">
+<div class="code-head"><span class="dot" style="background:#FF6159"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#28C840"></span><span class="fname">equalities.py</span><button class="run-btn">▶ Run</button></div>
+<pre><code><span class="kw">import</span> random
+
+a = random.randint(<span class="num">1</span>, <span class="num">6</span>)
+b = random.randint(<span class="num">1</span>, <span class="num">6</span>)
+
+<span class="kw">if</span> a == b:
+    <span class="kw">print</span>(<span class="str">"tie!"</span>)
+<span class="kw">elif</span> a &gt; b:
+    <span class="kw">print</span>(<span class="str">"a wins"</span>)
+<span class="kw">else</span>:
+    <span class="kw">print</span>(<span class="str">"b wins"</span>)</code></pre>
+<textarea class="raw-source">import random
+
+a = random.randint(1, 6)
+b = random.randint(1, 6)
+
+if a == b:
+    print("tie!")
+elif a &gt; b:
+    print("a wins")
+else:
+    print("b wins")</textarea>
+<div class="run-output"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 12. PROGRESSIVE PRACTICE -->
+<section class="module" id="t12">
+<div class="module-head">
+<span class="num">12</span>
+<div>
+<h2>Progressive practice — from basics to placement-test level</h2>
+<p class="desc">50 exercises that build the exact skills used in the placement-style questions: input, formatting, validation, functions, random values, conditionals, and billing calculations.</p>
+</div>
+<span class="check-wrap check"><input type="checkbox"/><span></span></span>
+</div>
+<div class="topic-body" data-mod="12">
+<div class="practice-intro">
+<h3>How to use this section</h3>
+<p>Do the questions in order. They deliberately reuse the same ideas several times, with one extra difficulty added each time. Use the interpreter at the top of the page to write and test your code.</p>
+<ul class="practice-rules">
+<li>For each input question, test at least <b>3 different inputs</b>.</li>
+<li>For range questions, always test the <b>boundary values</b> (for example 90, 91, 99, 100, 101).</li>
+<li>For random questions, run the program several times.</li>
+<li>Do not move to the next level until you can solve most questions without copying an earlier answer.</li>
+</ul>
+</div>
+<div class="skill-note"><b>Important for validation questions:</b> <code>input()</code> returns text. Using <code>int(input(...))</code> or <code>float(input(...))</code> will naturally raise a <code>ValueError</code> when the user enters something that cannot be converted to a number. Later questions ask you to combine this with larger programs.</div>
+<div class="level-block">
+<div class="level-head"><div><h3>Level 1 — One idea at a time</h3><p>Very short exercises: output, input, conversion, arithmetic, and simple functions.</p></div><span class="level-badge">FOUNDATION · 1/5</span></div>
+<div class="exercise-grid">
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">01</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Print one exact sentence</h4><p>Write a program that prints exactly:</p><p><code>Python practice starts now!</code></p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>print("Python practice starts now!")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">print()</span><span class="exercise-tag">strings</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">02</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Three lines from one print</h4><p>Using one <code>print()</code> statement and <code>\n</code>, display:</p><p><code>Ready<br/>Set<br/>Go</code></p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>print("Ready\nSet\nGo")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">print()</span><span class="exercise-tag">\\n</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">03</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Ask for a name</h4><p>Ask the user for their first name, store it in a variable, then print <code>Hello &lt;name&gt;!</code> using an f-string.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>name = input("Enter your first name: ")
+print(f"Hello {name}!")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">input()</span><span class="exercise-tag">f-string</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">04</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Ask for an age</h4><p>Ask the user for their age as an integer. Print their age next year.</p><details><summary>Checkpoint</summary><p>If the user types <code>18</code>, the program should calculate <code>19</code>, not print <code>181</code>.</p></details><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>age = int(input("Enter your age: "))
+print(age + 1)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">int()</span><span class="exercise-tag">input()</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">05</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Ask for a decimal height</h4><p>Ask the user for their height in meters using <code>float()</code>. Print: <code>Your height is &lt;height&gt; m.</code></p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>height = float(input("Enter your height in meters: "))
+print(f"Your height is {height} m.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">float()</span><span class="exercise-tag">f-string</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">06</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Total price</h4><p>Create <code>price = 8.5</code> and <code>quantity = 4</code>. Calculate and print the total price.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>price = 8.5
+quantity = 4
+total = price * quantity
+print(total)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">variables</span><span class="exercise-tag">*</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">07</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Simple discount</h4><p>A total is <code>120</code> and the discount is <code>20</code>. Print the final amount after subtracting the discount.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>total = 120
+discount = 20
+final_amount = total - discount
+print(final_amount)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">arithmetic</span><span class="exercise-tag">variables</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">08</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Your first function</h4><p>Define a function <code>motivate()</code> that prints <code>Keep practicing!</code>. Call it once.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def motivate():
+    print("Keep practicing!")
+
+motivate()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">def</span><span class="exercise-tag">function call</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">09</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>Call it repeatedly</h4><p>Define <code>beep()</code> to print <code>BEEP</code>. Call the function exactly 3 times.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def beep():
+    print("BEEP")
+
+beep()
+beep()
+beep()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">functions</span><span class="exercise-tag">repetition</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">10</span><span class="exercise-diff">★☆☆☆☆</span></div><h4>One parameter</h4><p>Define <code>greet(name)</code> that prints <code>Welcome, &lt;name&gt;!</code>. Call it with three different names.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def greet(name):
+    print(f"Welcome, {name}!")
+
+greet("Ali")
+greet("Maya")
+greet("Rami")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">parameters</span><span class="exercise-tag">f-string</span></div></article>
+</div>
+</div>
+<div class="level-block">
+<div class="level-head"><div><h3>Level 2 — Combine two ideas</h3><p>Input + formatting, calculations + functions, and your first conditionals.</p></div><span class="level-badge">BUILDING · 2/5</span></div>
+<div class="exercise-grid">
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">11</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Name and age sentence</h4><p>Ask for the user's full name and age. Print one sentence that includes both values.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>name = input("Enter your full name: ")
+age = int(input("Enter your age: "))
+print(f"{name} is {age} years old.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">input()</span><span class="exercise-tag">int()</span><span class="exercise-tag">f-string</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">12</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Three pieces of profile data</h4><p>Ask for a name, city, and height. Print them in one clean sentence.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>name = input("Enter your name: ")
+city = input("Enter your city: ")
+height = float(input("Enter your height in meters: "))
+
+print(f"{name} lives in {city} and is {height} m tall.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">multiple inputs</span><span class="exercise-tag">float()</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">13</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Exact formatting</h4><p>Ask for <code>team</code> and <code>score</code>. The output must have exactly this form:</p><p><code>Team: &lt;team&gt; | Score: &lt;score&gt;</code></p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>team = input("Enter team: ")
+score = int(input("Enter score: "))
+
+print(f"Team: {team} | Score: {score}")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">exact output</span><span class="exercise-tag">f-string</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">14</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Numeric-looking text repetition</h4><p>Store <code>code = "27"</code>. Print it 5 times in a row without spaces, using string multiplication.</p><details><summary>Think first</summary><p>The value must remain a string. Multiplying the integer <code>27</code> by 5 gives a completely different result.</p></details><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>code = "27"
+print(code * 5)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">str * int</span><span class="exercise-tag">types</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">15</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Sentence made from repeated parts</h4><p>Use variables and string repetition to print a sentence that contains the word <code>study</code> 4 times and the string <code>"314"</code> 3 times.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>word = "study "
+number = "314"
+
+print("I will " + word * 4 + "and remember " + number * 3)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">string repetition</span><span class="exercise-tag">concatenation</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">16</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Check a number against 10</h4><p>Ask for an integer. Print <code>above</code> if it is greater than 10, <code>equal</code> if it is 10, otherwise print <code>below</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>number = int(input("Enter an integer: "))
+
+if number &gt; 10:
+    print("above")
+elif number == 10:
+    print("equal")
+else:
+    print("below")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">if/elif/else</span><span class="exercise-tag">comparisons</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">17</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Range check</h4><p>Ask for a score from 0 to 100. Print <code>high</code> for 80–100, <code>medium</code> for 50–79, and <code>low</code> for 0–49.</p><details><summary>Boundary test</summary><p>Test 49, 50, 79, and 80.</p></details><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>score = int(input("Enter a score from 0 to 100: "))
+
+if 80 &lt;= score &lt;= 100:
+    print("high")
+elif 50 &lt;= score &lt;= 79:
+    print("medium")
+elif 0 &lt;= score &lt;= 49:
+    print("low")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">ranges</span><span class="exercise-tag">elif</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">18</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Function with two parameters</h4><p>Define <code>show_product(name, price)</code> and make it print a clean product sentence. Call it twice.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def show_product(name, price):
+    print(f"{name} costs ${price}.")
+
+show_product("Notebook", 4.5)
+show_product("Pen", 1.25)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">functions</span><span class="exercise-tag">parameters</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">19</span><span class="exercise-diff">★★☆☆☆</span></div><h4>Function that returns a total</h4><p>Define <code>total(price, quantity)</code> that <b>returns</b> <code>price * quantity</code>. Print the returned value for two different calls.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def total(price, quantity):
+    return price * quantity
+
+print(total(5, 3))
+print(total(8.5, 4))</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">return</span><span class="exercise-tag">calculation</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">20</span><span class="exercise-diff">★★☆☆☆</span></div><h4>One function calls another</h4><p>Create <code>intro()</code> that prints <code>Starting...</code>. Create <code>run()</code> that calls <code>intro()</code> and then prints <code>Finished.</code>. Call only <code>run()</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def intro():
+    print("Starting...")
+
+def run():
+    intro()
+    print("Finished.")
+
+run()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">nested calls</span><span class="exercise-tag">functions</span></div></article>
+</div>
+</div>
+<div class="level-block">
+<div class="level-head"><div><h3>Level 3 — Random values, ranges, and validation</h3><p>Build the logic used in race and “distance from target” questions.</p></div><span class="level-badge">INTERMEDIATE · 3/5</span></div>
+<div class="exercise-grid">
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">21</span><span class="exercise-diff">★★★☆☆</span></div><h4>Random number from 0 to 20</h4><p>Generate one random integer from 0 to 20 and print it.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+number = random.randint(0, 20)
+print(number)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random.randint()</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">22</span><span class="exercise-diff">★★★☆☆</span></div><h4>Two random players</h4><p>Generate one random score for Player A and one for Player B, both from 0 to 20. Print both values.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+player_a = random.randint(0, 20)
+player_b = random.randint(0, 20)
+
+print(player_a)
+print(player_b)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random</span><span class="exercise-tag">variables</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">23</span><span class="exercise-diff">★★★☆☆</span></div><h4>Race-score formatting</h4><p>Generate two random values from 0 to 20 and print them exactly in the form <code>A-B</code>, for example <code>13-7</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+a = random.randint(0, 20)
+b = random.randint(0, 20)
+
+print(f"{a}-{b}")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random</span><span class="exercise-tag">f-string</span><span class="exercise-tag">exact format</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">24</span><span class="exercise-diff">★★★☆☆</span></div><h4>Who won the race?</h4><p>Generate two player scores from 0 to 20. Print the <code>A-B</code> result, then print <code>Player A wins</code>, <code>Player B wins</code>, or <code>Tie</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+a = random.randint(0, 20)
+b = random.randint(0, 20)
+
+print(f"{a}-{b}")
+
+if a &gt; b:
+    print("Player A wins")
+elif b &gt; a:
+    print("Player B wins")
+else:
+    print("Tie")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random</span><span class="exercise-tag">conditionals</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">25</span><span class="exercise-diff">★★★☆☆</span></div><h4>Random number near a target</h4><p>Generate a random integer from 40 to 60. The target is 50. Print <code>target</code> if the number is exactly 50, otherwise print whether it is below or above the target.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+number = random.randint(40, 60)
+
+print(number)
+
+if number == 50:
+    print("target")
+elif number &lt; 50:
+    print("below")
+else:
+    print("above")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random</span><span class="exercise-tag">target logic</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">26</span><span class="exercise-diff">★★★☆☆</span></div><h4>Five non-overlapping bands</h4><p>Generate a random integer from 80 to 120 and classify it into these bands: 80–89, 90–99, 100, 101–110, 111–120. Print a different message for each band.</p><details><summary>Boundary test</summary><p>Temporarily replace the random value with 80, 89, 90, 99, 100, 101, 110, 111, and 120.</p></details><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+number = random.randint(80, 120)
+print(number)
+
+if 80 &lt;= number &lt;= 89:
+    print("Band 1")
+elif 90 &lt;= number &lt;= 99:
+    print("Band 2")
+elif number == 100:
+    print("Exactly 100")
+elif 101 &lt;= number &lt;= 110:
+    print("Band 4")
+else:
+    print("Band 5")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">elif chain</span><span class="exercise-tag">ranges</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">27</span><span class="exercise-diff">★★★☆☆</span></div><h4>Automatic ValueError</h4><p>Ask the user for an integer using <code>int(input(...))</code>. Run the program once with <code>25</code> and once with <code>hello</code>. Observe the error produced by the invalid input.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>number = int(input("Enter an integer: "))
+print(number)
+
+# Try once with 25.
+# Then run again and type hello.
+# int("hello") raises ValueError automatically.</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">ValueError</span><span class="exercise-tag">int()</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">28</span><span class="exercise-diff">★★★☆☆</span></div><h4>Decimal validation</h4><p>Ask for weight using <code>float(input(...))</code>. Print the weight in kg. Verify that a word such as <code>heavy</code> causes a <code>ValueError</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>weight = float(input("Enter your weight in kg: "))
+print(f"Your weight is {weight} kg.")
+
+# Entering a word such as heavy causes ValueError.</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">ValueError</span><span class="exercise-tag">float()</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">29</span><span class="exercise-diff">★★★☆☆</span></div><h4>Profile with two numeric conversions</h4><p>Ask for full name, age, and height. Convert age to <code>int</code> and height to <code>float</code>. Print all three in one sentence.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>name = input("Enter your full name: ")
+age = int(input("Enter your age: "))
+height = float(input("Enter your height in meters: "))
+
+print(f"{name} is {age} years old and {height} m tall.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">multiple input</span><span class="exercise-tag">conversion</span><span class="exercise-tag">f-string</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">30</span><span class="exercise-diff">★★★☆☆</span></div><h4>Input inside a function</h4><p>Define <code>student_card()</code>. Inside the function, ask for name, age, and GPA, then print a formatted summary. Call the function once.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def student_card():
+    name = input("Enter your name: ")
+    age = int(input("Enter your age: "))
+    gpa = float(input("Enter your GPA: "))
+
+    print(f"Student: {name} | Age: {age} | GPA: {gpa}")
+
+student_card()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">function</span><span class="exercise-tag">input()</span><span class="exercise-tag">float()</span></div></article>
+</div>
+</div>
+<div class="level-block">
+<div class="level-head"><div><h3>Level 4 — Multi-step functions and calculations</h3><p>Now the programs become longer: several parameters, nested calls, repeated calls, and bill calculations.</p></div><span class="level-badge">ADVANCED · 4/5</span></div>
+<div class="exercise-grid">
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">31</span><span class="exercise-diff">★★★★☆</span></div><h4>Fixed sentence called twice</h4><p>Define a function <code>exam_message()</code> that prints a two-sentence study message of your choice. Call it exactly 2 times.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def exam_message():
+    print("Study carefully for the exam. Practice every day.")
+
+exam_message()
+exam_message()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">function</span><span class="exercise-tag">repeated call</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">32</span><span class="exercise-diff">★★★★☆</span></div><h4>Second function calls the first</h4><p>Create <code>show_rules()</code> that prints a fixed sentence. Create <code>register_student()</code> that first calls <code>show_rules()</code>, then asks the user for name and ID, and prints them.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def show_rules():
+    print("Enter your information carefully.")
+
+def register_student():
+    show_rules()
+    name = input("Enter your name: ")
+    student_id = input("Enter your ID: ")
+    print(f"Student: {name} | ID: {student_id}")
+
+register_student()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">nested function call</span><span class="exercise-tag">input()</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">33</span><span class="exercise-diff">★★★★☆</span></div><h4>Vehicle details from user input</h4><p>Define <code>car_info()</code> that asks the user for brand, year, color, and weight. Print one natural sentence using all four values.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def car_info():
+    brand = input("Enter the car brand: ")
+    year = int(input("Enter the production year: "))
+    color = input("Enter the color: ")
+    weight = float(input("Enter the weight in kg: "))
+
+    print(f"I have a {color} {brand}. It was made in {year} and weighs {weight} kg.")
+
+car_info()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">4 inputs</span><span class="exercise-tag">f-string</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">34</span><span class="exercise-diff">★★★★☆</span></div><h4>Vehicle function with parameters</h4><p>Define <code>describe_car(brand, year, color, weight)</code>. It must not ask for input; it only uses its four parameters to print a sentence. Call it 3 times with different cars.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def describe_car(brand, year, color, weight):
+    print(f"The {brand} was produced in {year}, its color is {color}, and its weight is {weight} kg.")
+
+describe_car("Toyota", 2020, "white", 1350)
+describe_car("BMW", 2022, "black", 1680)
+describe_car("Kia", 2019, "red", 1210)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">4 parameters</span><span class="exercise-tag">3 calls</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">35</span><span class="exercise-diff">★★★★☆</span></div><h4>Subtotal function</h4><p>Define <code>subtotal(price, quantity)</code> that returns <code>price * quantity</code>. Ask the user for both numbers, call the function, and print the result.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def subtotal(price, quantity):
+    return price * quantity
+
+price = float(input("Enter unit price: "))
+quantity = int(input("Enter quantity: "))
+
+result = subtotal(price, quantity)
+print(f"Subtotal: ${result}")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">return</span><span class="exercise-tag">user input</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">36</span><span class="exercise-diff">★★★★☆</span></div><h4>Discount amount as money</h4><p>Ask for price, quantity, and a discount amount in dollars. Calculate <code>price * quantity - discount</code> and print the final bill.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>price = float(input("Enter unit price: "))
+quantity = int(input("Enter quantity: "))
+discount = float(input("Enter discount amount: "))
+
+subtotal = price * quantity
+final_bill = subtotal - discount
+
+print(f"Final bill: ${final_bill}")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">billing</span><span class="exercise-tag">arithmetic</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">37</span><span class="exercise-diff">★★★★☆</span></div><h4>Discount percentage</h4><p>Ask for a subtotal and a discount percentage such as <code>15</code>. Calculate the discount amount and final price.</p><details><summary>Formula checkpoint</summary><p><code>discount_amount = subtotal * discount_percent / 100</code></p></details><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>subtotal = float(input("Enter subtotal: "))
+discount_percent = float(input("Enter discount percentage: "))
+
+discount_amount = subtotal * discount_percent / 100
+final_price = subtotal - discount_amount
+
+print(f"Discount amount: ${discount_amount}")
+print(f"Final price: ${final_price}")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">percentage</span><span class="exercise-tag">billing</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">38</span><span class="exercise-diff">★★★★☆</span></div><h4>Bill function with four parameters</h4><p>Define <code>bill(product, price, quantity, discount)</code>. Calculate subtotal and final total, then print the product name and final bill. Call it twice.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def bill(product, price, quantity, discount):
+    subtotal = price * quantity
+    final_total = subtotal - discount
+    print(f"{product} final bill: ${final_total}")
+
+bill("Notebook", 5, 4, 2)
+bill("Headphones", 30, 2, 5)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">function</span><span class="exercise-tag">4 parameters</span><span class="exercise-tag">billing</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">39</span><span class="exercise-diff">★★★★☆</span></div><h4>Customer bill</h4><p>Extend the previous task to <code>bill(customer, product, price, quantity, discount)</code>. Print both the customer's name and the product in the final output.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def bill(customer, product, price, quantity, discount):
+    subtotal = price * quantity
+    final_total = subtotal - discount
+    print(f"{customer} bought {product}. Final bill: ${final_total}")
+
+bill("Ali", "Notebook", 5, 4, 2)
+bill("Maya", "Headphones", 30, 2, 5)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">5 parameters</span><span class="exercise-tag">formatted output</span></div></article>
+<article class="exercise-card"><div class="exercise-top"><span class="exercise-num">40</span><span class="exercise-diff">★★★★☆</span></div><h4>Full function chain</h4><p>Create three functions:</p><ul><li><code>welcome()</code> prints a fixed message.</li><li><code>get_order()</code> calls <code>welcome()</code>, asks for product, price, and quantity.</li><li><code>show_total(product, price, quantity)</code> prints the total.</li></ul><p>Make the functions work together in one program.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def welcome():
+    print("Welcome to the order system.")
+
+def get_order():
+    welcome()
+    product = input("Enter product: ")
+    price = float(input("Enter unit price: "))
+    quantity = int(input("Enter quantity: "))
+    return product, price, quantity
+
+def show_total(product, price, quantity):
+    total = price * quantity
+    print(f"{product} total: ${total}")
+
+product, price, quantity = get_order()
+show_total(product, price, quantity)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">function chain</span><span class="exercise-tag">input</span><span class="exercise-tag">calculation</span></div></article>
+</div>
+</div>
+<div class="level-block">
+<div class="level-head"><div><h3>Level 5 — Placement-style challenges</h3><p>These are deliberately close in complexity to the attached exam questions, but use different contexts and values.</p></div><span class="level-badge">TEST LEVEL · 5/5</span></div>
+<div class="exercise-grid">
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">41</span><span class="exercise-diff">★★★★★</span></div><h4>Profile sentence with required numeric types</h4><p>Ask the user for their full name, age, and weight in kg. Your output must be exactly:</p><p><code>Hello &lt;name&gt;! You are &lt;age&gt; years old, and your weight is &lt;weight&gt; kg.</code></p><p>Age must be converted to <code>int</code> and weight to <code>float</code>, so invalid words raise <code>ValueError</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>name = input("Enter your full name: ")
+age = int(input("Enter your age: "))
+weight = float(input("Enter your weight in kg: "))
+
+print(f"Hello {name}! You are {age} years old, and your weight is {weight} kg.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">input</span><span class="exercise-tag">ValueError</span><span class="exercise-tag">exact output</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">42</span><span class="exercise-diff">★★★★★</span></div><h4>Exact paragraph using repetition</h4><p>Write code that prints one paragraph containing:</p><ul><li>the word <code>practice</code> repeated 3 times in one place,</li><li>the string <code>"7319"</code> repeated 4 times in another place,</li><li>at least two normal sentences around them.</li></ul><p>Use string multiplication at least once; do not manually type every repetition.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>word = "practice "
+code = "7319"
+
+print("Good preparation needs " + word * 3 +
+      "every day. My revision code is " + code * 4 +
+      ". Consistent work builds confidence.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">strings</span><span class="exercise-tag">repetition</span><span class="exercise-tag">print</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">43</span><span class="exercise-diff">★★★★★</span></div><h4>Three-function vehicle program</h4><p>Create all three functions:</p><ul><li><code>focus_message()</code>: prints a fixed two-sentence message. Call it twice.</li><li><code>ask_vehicle()</code>: calls <code>focus_message()</code>, then asks the user for brand, year, and weight and prints a sentence.</li><li><code>vehicle_summary(brand, year, color, weight)</code>: takes 4 parameters and prints a summary. Call it 3 times.</li></ul><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def focus_message():
+    print("Stay focused during the lesson. Practice what you learn.")
+
+def ask_vehicle():
+    focus_message()
+    brand = input("Enter brand: ")
+    year = int(input("Enter year: "))
+    weight = float(input("Enter weight in kg: "))
+    print(f"The {brand} was made in {year} and weighs {weight} kg.")
+
+def vehicle_summary(brand, year, color, weight):
+    print(f"{brand} | {year} | {color} | {weight} kg")
+
+# First call to focus_message()
+focus_message()
+
+# ask_vehicle() calls focus_message() again, making 2 calls total.
+ask_vehicle()
+
+vehicle_summary("Toyota", 2021, "white", 1320)
+vehicle_summary("BMW", 2023, "black", 1700)
+vehicle_summary("Kia", 2020, "red", 1250)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">functions</span><span class="exercise-tag">nested calls</span><span class="exercise-tag">parameters</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">44</span><span class="exercise-diff">★★★★★</span></div><h4>Two-player random race</h4><p>Two players each receive a random integer from 0 to 20. Print the result in the form <code>player1-player2</code>. Then print who won or whether the race was tied.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+player1 = random.randint(0, 20)
+player2 = random.randint(0, 20)
+
+print(f"{player1}-{player2}")
+
+if player1 &gt; player2:
+    print("Player 1 wins")
+elif player2 &gt; player1:
+    print("Player 2 wins")
+else:
+    print("Tie")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random</span><span class="exercise-tag">f-string</span><span class="exercise-tag">if/elif/else</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">45</span><span class="exercise-diff">★★★★★</span></div><h4>Reach the target of 50</h4><p>Generate a random integer from 30 to 70. Compare it with the target 50 and print:</p><ul><li>30–39 → <code>You are far below.</code></li><li>40–49 → <code>You are close.</code></li><li>50 → <code>Exactly on target!</code></li><li>51–60 → <code>You just passed it.</code></li><li>61–70 → <code>You are far above.</code></li></ul><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+number = random.randint(30, 70)
+print(number)
+
+if 30 &lt;= number &lt;= 39:
+    print("You are far below.")
+elif 40 &lt;= number &lt;= 49:
+    print("You are close.")
+elif number == 50:
+    print("Exactly on target!")
+elif 51 &lt;= number &lt;= 60:
+    print("You just passed it.")
+else:
+    print("You are far above.")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">random</span><span class="exercise-tag">5 ranges</span><span class="exercise-tag">boundaries</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">46</span><span class="exercise-diff">★★★★★</span></div><h4>Reach the target of 500</h4><p>Generate a random integer from 450 to 550. Design <b>your own five non-overlapping messages</b> for values far below, close below, exactly 500, close above, and far above. Every value from 450 to 550 must fit exactly one case.</p><details><summary>Self-check</summary><p>Write the intervals on paper first. If two intervals overlap or leave a gap, fix them before coding.</p></details><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+number = random.randint(450, 550)
+print(number)
+
+if 450 &lt;= number &lt;= 474:
+    print("Far below 500")
+elif 475 &lt;= number &lt;= 499:
+    print("Close below 500")
+elif number == 500:
+    print("Exactly 500")
+elif 501 &lt;= number &lt;= 525:
+    print("Close above 500")
+else:
+    print("Far above 500")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">range design</span><span class="exercise-tag">elif</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">47</span><span class="exercise-diff">★★★★★</span></div><h4>Complete bill function</h4><p>Create <code>bill(customer, product, price, quantity, discount)</code>. The function must:</p><ul><li>use all five parameters,</li><li>calculate <code>price * quantity</code>,</li><li>subtract the discount amount,</li><li>print a clean final bill sentence.</li></ul><p>Call it with at least 2 different orders.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def bill(customer, product, price, quantity, discount):
+    subtotal = price * quantity
+    final_bill = subtotal - discount
+    print(f"{customer} bought {product}. Final bill: ${final_bill}")
+
+bill("Ali", "Keyboard", 25, 2, 5)
+bill("Sara", "Mouse", 15, 3, 4)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">function</span><span class="exercise-tag">5 parameters</span><span class="exercise-tag">bill</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">48</span><span class="exercise-diff">★★★★★</span></div><h4>Bill function with user-entered values</h4><p>Define <code>bill()</code>. Inside it, ask the user for customer, product, price, quantity, and discount. Convert price and discount to <code>float</code>, quantity to <code>int</code>, calculate the final bill, and print it.</p><p>Invalid text entered for the numeric fields should naturally produce <code>ValueError</code>.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>def bill():
+    customer = input("Enter customer name: ")
+    product = input("Enter product: ")
+    price = float(input("Enter unit price: "))
+    quantity = int(input("Enter quantity: "))
+    discount = float(input("Enter discount amount: "))
+
+    subtotal = price * quantity
+    final_bill = subtotal - discount
+
+    print(f"{customer} bought {product}. Final bill: ${final_bill}")
+
+bill()</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">input inside function</span><span class="exercise-tag">conversion</span><span class="exercise-tag">ValueError</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">49</span><span class="exercise-diff">★★★★★</span></div><h4>Mini shop program</h4><p>Combine everything:</p><ul><li>Ask for customer name, product, unit price, quantity, and discount percentage.</li><li>Calculate subtotal, discount amount, and final total.</li><li>Print all three monetary values.</li><li>If the final total is at least 100, also print <code>Large order</code>; otherwise print <code>Regular order</code>.</li></ul><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>customer = input("Enter customer name: ")
+product = input("Enter product: ")
+unit_price = float(input("Enter unit price: "))
+quantity = int(input("Enter quantity: "))
+discount_percent = float(input("Enter discount percentage: "))
+
+subtotal = unit_price * quantity
+discount_amount = subtotal * discount_percent / 100
+final_total = subtotal - discount_amount
+
+print(f"Customer: {customer}")
+print(f"Product: {product}")
+print(f"Subtotal: ${subtotal}")
+print(f"Discount: ${discount_amount}")
+print(f"Final total: ${final_total}")
+
+if final_total &gt;= 100:
+    print("Large order")
+else:
+    print("Regular order")</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">input</span><span class="exercise-tag">billing</span><span class="exercise-tag">conditional</span></div></article>
+<article class="exercise-card capstone"><div class="exercise-top"><span class="exercise-num">50</span><span class="exercise-diff">★★★★★</span></div><h4>Final mock placement question</h4><p>Write one program with these requirements:</p><ul><li>Define <code>player_report(name, target)</code>.</li><li>Inside the function, generate a random integer from <code>target - 20</code> to <code>target + 20</code>.</li><li>Print the player's name and random value.</li><li>Use an <code>if/elif/else</code> chain to classify the value as far below, close below, exactly on target, close above, or far above.</li><li>Call the function 3 times with different names and at least two different target values.</li></ul><p>This mixes parameters, random values, arithmetic inside <code>randint()</code>, formatting, ranges, and repeated function calls.</p><div class="solution-wrap"><button aria-expanded="false" class="solution-toggle" type="button">Show solution</button><div class="solution-panel" hidden=""><pre><code>import random
+
+def player_report(name, target):
+    value = random.randint(target - 20, target + 20)
+    print(f"{name}: {value}")
+
+    if value &lt;= target - 11:
+        print("Far below")
+    elif value &lt; target:
+        print("Close below")
+    elif value == target:
+        print("Exactly on target")
+    elif value &lt;= target + 10:
+        print("Close above")
+    else:
+        print("Far above")
+
+player_report("Ali", 100)
+player_report("Maya", 100)
+player_report("Rami", 50)</code></pre></div></div><div class="exercise-tags"><span class="exercise-tag">capstone</span><span class="exercise-tag">functions</span><span class="exercise-tag">random</span><span class="exercise-tag">ranges</span></div></article>
+</div>
+</div>
+<p class="subhead">Before you consider yourself ready</p>
+<div class="practice-checklist">
+<div>□ I can explain why <code>input()</code> returns a string.</div>
+<div>□ I know when to use <code>int()</code> and <code>float()</code>.</div>
+<div>□ I can write an exact f-string output without extra spaces or punctuation.</div>
+<div>□ I can use <code>str * int</code> intentionally.</div>
+<div>□ I can define and call functions with 0, 1, and several parameters.</div>
+<div>□ I can make one function call another function.</div>
+<div>□ I can use <code>random.randint(a, b)</code> correctly.</div>
+<div>□ I can design an <code>if/elif/else</code> chain with no gaps or overlaps.</div>
+<div>□ I can test boundary values deliberately.</div>
+<div>□ I can build a bill from price, quantity, and discount.</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<footer>
+<span>CS Placement Test — Study Guide</span>
+<span>Every example is live — run it, break it, change it.</span>
+</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function(){
+  // ---------- progress tracking ----------
+  const bodies = Array.from(document.querySelectorAll('.topic-body'));
+  const total = bodies.length;
+  const barMain = document.getElementById('barMain');
+  const barMobile = document.getElementById('barMobile');
+  const pctText = document.getElementById('pctText');
+
+  function recalc(){
+    let done = 0;
+    bodies.forEach(b=>{
+      const mod = b.dataset.mod;
+      const box = document.querySelector('.module-head .check-wrap input, #t'+mod+' .module-head input');
+    });
+    document.querySelectorAll('.module').forEach(section=>{
+      const box = section.querySelector('.module-head input[type=checkbox]');
+      const body = section.querySelector('.topic-body');
+      if(!box || !body) return;
+      if(box.checked){ done++; body.classList.add('done'); }
+      else{ body.classList.remove('done'); }
+    });
+    const pct = total ? Math.round((done/total)*100) : 0;
+    barMain.style.width = pct + '%';
+    barMobile.style.width = pct + '%';
+    pctText.textContent = pct + '%';
+  }
+  document.querySelectorAll('.module-head input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', recalc);
+  });
+  recalc();
+
+  // ---------- scrollspy ----------
+  const sections = document.querySelectorAll('.module');
+  const links = document.querySelectorAll('.modlist a[data-mod]');
+  const spy = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        links.forEach(l=>l.classList.remove('active'));
+        const link = document.querySelector('.modlist a[href="#'+entry.target.id+'"]');
+        if(link) link.classList.add('active');
+      }
+    });
+  }, {rootMargin: '-15% 0px -70% 0px'});
+  sections.forEach(s=>spy.observe(s));
+
+  // ---------- Pyodide interpreter ----------
+  const statusWrap = document.getElementById('pyoStatus');
+  const statusText = document.getElementById('pyoStatusText');
+  let pyodideReady = null;
+
+  async function initPyodide(){
+    pyodideReady = await loadPyodide();
+    // route Python's input() to a browser prompt so input()-based examples work
+    pyodideReady.runPython(`
+import builtins
+def _browser_input(prompt=""):
+    from js import window
+    result = window.prompt(prompt)
+    return result if result is not None else ""
+builtins.input = _browser_input
+`);
+    statusWrap.classList.add('ready');
+    statusText.textContent = 'Interpreter ready';
+    document.querySelectorAll('.run-btn, #replRunBtn').forEach(b=> b.disabled = false);
+  }
+
+  document.querySelectorAll('.run-btn, #replRunBtn').forEach(b=> b.disabled = true);
+  initPyodide().catch(err=>{
+    statusText.textContent = 'Interpreter failed to load';
+    console.error(err);
+  });
+
+  async function execute(code, outEl){
+    if(!pyodideReady){ return; }
+    const pyodide = pyodideReady;
+    let buffer = "";
+    pyodide.setStdout({ batched: (msg)=> buffer += msg + "\n" });
+    pyodide.setStderr({ batched: (msg)=> buffer += msg + "\n" });
+    outEl.classList.remove('err');
+    try{
+      await pyodide.runPythonAsync(code);
+      outEl.textContent = buffer.length ? buffer : '(ran with no output)';
+    }catch(e){
+      outEl.classList.add('err');
+      outEl.textContent = (buffer ? buffer : '') + String(e).split('\n').slice(-2).join('\n');
+    }
+  }
+
+  // per-example run buttons
+  document.querySelectorAll('.code-panel').forEach(panel=>{
+    const btn = panel.querySelector('.run-btn');
+    const src = panel.querySelector('.raw-source');
+    const out = panel.querySelector('.run-output');
+    if(!btn || !src || !out) return;
+    btn.addEventListener('click', async ()=>{
+      btn.disabled = true;
+      out.classList.add('show');
+      out.textContent = 'running…';
+      out.classList.remove('err');
+      await execute(src.value, out);
+      btn.disabled = false;
+    });
+  });
+
+  // scratchpad
+  const replBtn = document.getElementById('replRunBtn');
+  const replIn = document.getElementById('replInput');
+  const replOut = document.getElementById('replOutput');
+  replBtn.addEventListener('click', async ()=>{
+    replBtn.disabled = true;
+    replOut.classList.remove('empty');
+    replOut.textContent = 'running…';
+    await execute(replIn.value, replOut);
+    replBtn.disabled = false;
+  });
+
+  // ---------- solution toggles ----------
+  document.querySelectorAll('.solution-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const panel = btn.nextElementSibling;
+      if(!panel) return;
+      const opening = panel.hasAttribute('hidden');
+      if(opening){
+        panel.removeAttribute('hidden');
+        btn.textContent = 'Hide solution';
+        btn.setAttribute('aria-expanded', 'true');
+      }else{
+        panel.setAttribute('hidden', '');
+        btn.textContent = 'Show solution';
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
